@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Every visible string lives in `src/lib/i18n.ts` in both `pt` and `en`; components read it with `useI18n()`. Why: the site must be fully bilingual.
+- Language and theme are cookies read in the root route's `beforeLoad` (`src/lib/prefs*.ts`), not localStorage. Why: the server render must match the visitor's choice.
+- Account approval and roles are enforced in the database (`profiles.status`, `user_roles`, `admin_set_account_status`) and re-checked in server functions via `src/lib/account.server.ts`; route guards only shape the UI. Why: guards do not protect server functions.
+- Admin roles are granted only by migration or by an existing admin, never automatically to whoever signs in. Why: prevents a stranger from claiming the admin account.
+- Public catalogue reads use `createPublicClient()` in `src/lib/catalog.server.ts`; signed-in reads use `requireSupabaseAuth`. Why: keeps row-level security in charge.
+- Payments are never simulated: an order is paid only after a verified provider webhook. Why: owner requirement.
